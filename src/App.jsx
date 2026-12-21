@@ -153,6 +153,19 @@ function App() {
     setIsSubmitting(true)
     setSubmitError(null)
     try {
+      const catalog = await fetchProducts()
+      const shortages = []
+      for (const line of cartLines) {
+        const current = catalog.find((product) => product.id === line.productId)
+        const stock = current?.stock ?? 0
+        if (stock < line.quantity) {
+          shortages.push(line.product.title + ': осталось ' + stock + ' шт.')
+        }
+      }
+      if (shortages.length) {
+        setSubmitError(shortages.join('; '))
+        return
+      }
       const discount = getDiscount(cartTotal, customer.promo)
       const order = await createOrder({
         customer,
