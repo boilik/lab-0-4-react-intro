@@ -28,3 +28,7 @@ export function createOrder(order) {
     body: JSON.stringify(order),
   })
 }
+
+export function fetchCategory(category) {
+  return request('/products?category=' + encodeURIComponent(category))
+}

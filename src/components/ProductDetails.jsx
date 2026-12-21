@@ -1,8 +1,55 @@
 import { useEffect, useState } from 'react'
-import { fetchProduct } from '../api.js'
+import { fetchProduct, fetchCategory } from '../api.js'
 import { formatPrice } from '../utils/format.js'
 
-function ProductDetails({ productId, inCart, onAdd, onClose }) {
+function RelatedProducts({ product, onSelect }) {
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+    fetchCategory(product.category)
+      .then((items) => {
+        if (!ignore) {
+          const others = items.filter((item) => item.id !== product.id).slice(0, 3)
+          setResult({ id: product.id, items: others })
+        }
+      })
+      .catch((error) => {
+        if (!ignore) {
+          setResult({ id: product.id, error: error.message })
+        }
+      })
+    return () => {
+      ignore = true
+    }
+  }, [product.category, product.id])
+
+  if (result?.id !== product.id) {
+    return <p className="empty">Загрузка похожих товаров…</p>
+  }
+  if (result.error) {
+    return <p className="error">Не удалось загрузить похожие товары: {result.error}</p>
+  }
+  if (result.items.length === 0) return null
+
+  return (
+    <section className="related">
+      <h3>Похожие товары</h3>
+      {result.items.map((item) => (
+        <button
+          key={item.id}
+          className="title-link"
+          type="button"
+          onClick={() => onSelect(item.id)}
+        >
+          {item.title}
+        </button>
+      ))}
+    </section>
+  )
+}
+
+function ProductDetails({ productId, inCart, onAdd, onSelect, onClose }) {
   const [result, setResult] = useState({ productId: null, product: null, error: null })
 
   useEffect(() => {
@@ -38,6 +85,7 @@ function ProductDetails({ productId, inCart, onAdd, onClose }) {
         <span className="card-category">{product.category}</span>
         <h2>{product.title}</h2>
         <p>{product.description}</p>
+        <RelatedProducts product={product} onSelect={onSelect} />
         <p className="card-price">{formatPrice(product.price)}</p>
         {product.stock > 0 ? (
           <p className="card-stock">Осталось: {available} шт.</p>
