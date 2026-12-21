@@ -4,6 +4,7 @@ import { getDiscount } from './utils/pricing.js'
 import Header from './components/Header.jsx'
 import Filters from './components/Filters.jsx'
 import ProductList from './components/ProductList.jsx'
+import ProductDetails from './components/ProductDetails.jsx'
 import Cart from './components/Cart.jsx'
 import CheckoutForm from './components/CheckoutForm.jsx'
 import { fetchProducts } from './api.js'
@@ -29,6 +30,7 @@ function App() {
 
   const [cartItems, setCartItems] = useState([])
   const [filters, setFilters] = useState(initialFilters)
+  const [selectedId, setSelectedId] = useState(null)
   const [isCheckout, setIsCheckout] = useState(false)
   const [lastOrder, setLastOrder] = useState(null)
 
@@ -81,6 +83,11 @@ function App() {
 
   function resetFilters() {
     setFilters(initialFilters)
+  }
+
+  function getQuantity(productId) {
+    const item = cartItems.find((item) => item.productId === productId)
+    return item ? item.quantity : 0
   }
 
   function updateFilter(name, value) {
@@ -178,6 +185,14 @@ function App() {
 
           {status === 'success' && (
             <>
+              {selectedId !== null && (
+                <ProductDetails
+                  productId={selectedId}
+                  inCart={getQuantity(selectedId)}
+                  onAdd={addToCart}
+                  onClose={() => setSelectedId(null)}
+                />
+              )}
               <Filters
                 filters={filters}
                 categories={categories}
@@ -190,6 +205,7 @@ function App() {
                 products={visibleProducts}
                 cartItems={cartItems}
                 onAdd={addToCart}
+                onSelect={setSelectedId}
               />
             </>
           )}

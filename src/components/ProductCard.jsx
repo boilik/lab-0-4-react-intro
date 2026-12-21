@@ -1,24 +1,21 @@
 import { formatPrice } from '../utils/format.js'
 
-function ProductCard({ product, inCart, onAdd }) {
+function ProductCard({ product, inCart, onAdd, onSelect }) {
   const available = product.stock - inCart
-
-  const discount = product.oldPrice
-    ? Math.round((1 - product.price / product.oldPrice) * 100)
-    : null
 
   return (
     <article className="card">
       <span className="card-category">{product.category}</span>
-      <h2>{product.title}</h2>
+      <h2>
+        <button
+          type="button"
+          className="title-link"
+          onClick={() => onSelect(product.id)}
+        >
+          {product.title}
+        </button>
+      </h2>
       <p className="card-price">{formatPrice(product.price)}</p>
-
-      {discount !== null && (
-        <p className="offer">
-          <s>{formatPrice(product.oldPrice)}</s>
-          <span>−{discount}%</span>
-        </p>
-      )}
 
       {product.stock > 0 ? (
         <p className="card-stock">Осталось: {available} шт.</p>
@@ -28,7 +25,7 @@ function ProductCard({ product, inCart, onAdd }) {
 
       <button
         type="button"
-        disabled={available === 0}
+        disabled={available <= 0}
         onClick={() => onAdd(product.id)}
       >
         В корзину
