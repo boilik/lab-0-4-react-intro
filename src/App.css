@@ -325,3 +325,19 @@ textarea {
   top: 12px;
   right: 12px;
 }
+
+.skeleton {
+  box-sizing: border-box;
+  min-height: 255px;
+  background: #d7dce3;
+  animation: pulse 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}

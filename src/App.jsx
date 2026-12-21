@@ -3,6 +3,7 @@ import Footer from './components/Footer.jsx'
 import { getDiscount } from './utils/pricing.js'
 import Header from './components/Header.jsx'
 import Filters from './components/Filters.jsx'
+import ProductSkeleton from './components/ProductSkeleton.jsx'
 import ProductList from './components/ProductList.jsx'
 import ProductDetails from './components/ProductDetails.jsx'
 import Cart from './components/Cart.jsx'
@@ -188,7 +189,7 @@ function App() {
       />
       <main className="layout">
         <div>
-          {status === 'loading' && <p className="empty">Загрузка каталога…</p>}
+          {status === 'loading' && <ProductSkeleton />}
 
           {status === 'error' && (
             <div className="load-error">
