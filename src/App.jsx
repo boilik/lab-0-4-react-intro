@@ -60,6 +60,17 @@ function App() {
     setLastOrder(null)
   }
 
+  function setQuantity(productId, quantity) {
+    const product = products.find((entry) => entry.id === productId)
+    const value = Number.isFinite(quantity) ? Math.trunc(quantity) : 1
+    const next = Math.min(product.stock, Math.max(1, value))
+    setCartItems((prev) =>
+      prev.map((item) =>
+        item.productId === productId ? { ...item, quantity: next } : item,
+      ),
+    )
+  }
+
   function changeQuantity(productId, delta) {
     setCartItems((prev) =>
       prev
@@ -140,6 +151,7 @@ function App() {
               lines={cartLines}
               total={cartTotal}
               onChangeQuantity={changeQuantity}
+              onSetQuantity={setQuantity}
               onRemove={removeFromCart}
               onClear={clearCart}
               onCheckout={() => setIsCheckout(true)}

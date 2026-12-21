@@ -1,6 +1,6 @@
 import { formatPrice } from '../utils/format.js'
 
-function Cart({ lines, total, onChangeQuantity, onRemove, onClear, onCheckout }) {
+function Cart({ lines, total, onChangeQuantity, onSetQuantity, onRemove, onClear, onCheckout }) {
   if (lines.length === 0) {
     return (
       <section className="cart">
@@ -24,7 +24,14 @@ function Cart({ lines, total, onChangeQuantity, onRemove, onClear, onCheckout })
               >
                 −
               </button>
-              <span>{line.quantity}</span>
+              <input
+                type="number"
+                aria-label={`Количество: ${line.product.title}`}
+                min={1}
+                max={line.product.stock}
+                value={line.quantity}
+                onChange={(e) => onSetQuantity(line.productId, e.target.valueAsNumber)}
+              />
               <button
                 type="button"
                 disabled={line.quantity >= line.product.stock}

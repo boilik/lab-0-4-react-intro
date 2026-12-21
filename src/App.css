@@ -267,3 +267,18 @@ textarea {
   border: 1px solid #1a7f37;
   border-radius: 8px;
 }
+
+.cart-controls input {
+  width: 52px;
+  padding: 4px;
+  text-align: center;
+}
+
+.cart-controls {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cart-sum {
+  white-space: nowrap;
+}
