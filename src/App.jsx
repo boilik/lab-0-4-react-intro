@@ -41,6 +41,10 @@ function App() {
     0,
   )
 
+  function resetFilters() {
+    setFilters(initialFilters)
+  }
+
   function updateFilter(name, value) {
     setFilters((prev) => ({ ...prev, [name]: value }))
   }
@@ -125,9 +129,11 @@ function App() {
             filters={filters}
             categories={categories}
             onChange={updateFilter}
-            onReset={() => setFilters(initialFilters)}
+            onReset={resetFilters}
           />
+          <p>Найдено {visibleProducts.length} из {products.length}</p>
           <ProductList
+            onReset={resetFilters}
             products={visibleProducts}
             cartItems={cartItems}
             onAdd={addToCart}
