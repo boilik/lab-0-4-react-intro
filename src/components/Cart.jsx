@@ -1,3 +1,4 @@
+import { FREE_DELIVERY_FROM } from '../utils/pricing.js'
 import { formatPrice } from '../utils/format.js'
 
 function Cart({ lines, total, onChangeQuantity, onSetQuantity, onRemove, onClear, onCheckout }) {
@@ -54,6 +55,11 @@ function Cart({ lines, total, onChangeQuantity, onSetQuantity, onRemove, onClear
         ))}
       </ul>
       <p className="cart-total">Итого: {formatPrice(total)}</p>
+      <p>
+        {total < FREE_DELIVERY_FROM
+          ? 'До бесплатной доставки осталось ' + formatPrice(FREE_DELIVERY_FROM - total)
+          : 'Доставка бесплатно'}
+      </p>
       <div className="cart-actions">
         <button type="button" onClick={onCheckout}>
           Оформить заказ
