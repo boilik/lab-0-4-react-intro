@@ -10,11 +10,22 @@ function ProductCard({ product }) {
   const [inCart, setInCart] = useState(0)
   const available = product.stock - inCart
 
+  const discount = product.oldPrice
+    ? Math.round((1 - product.price / product.oldPrice) * 100)
+    : null
+
   return (
     <article className="card">
       <span className="card-category">{product.category}</span>
       <h2>{product.title}</h2>
       <p className="card-price">{priceFormat.format(product.price)}</p>
+
+      {discount !== null && (
+        <p className="offer">
+          <s>{priceFormat.format(product.oldPrice)}</s>
+          <span>−{discount}%</span>
+        </p>
+      )}
 
       {product.stock > 0 ? (
         <p className="card-stock">Осталось: {available} шт.</p>
