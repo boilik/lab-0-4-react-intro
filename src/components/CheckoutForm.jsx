@@ -1,3 +1,4 @@
+import { getDiscount, validPromo } from '../utils/pricing.js'
 import { useState } from 'react'
 import { formatPrice } from '../utils/format.js'
 
@@ -8,6 +9,7 @@ const initialForm = {
   delivery: 'pickup',
   address: '',
   comment: '',
+  promo: '',
   agree: false,
 }
 
@@ -25,6 +27,9 @@ function validate(form) {
   if (form.delivery === 'courier' && form.address.trim() === '') {
     errors.address = 'Укажите адрес доставки'
   }
+  if (form.promo.trim() && !validPromo(form.promo)) {
+    errors.promo = 'Неверный промокод'
+  }
   if (!form.agree) {
     errors.agree = 'Нужно согласие на обработку персональных данных'
   }
@@ -35,6 +40,7 @@ function CheckoutForm({ total, onSubmit, onCancel }) {
   const [form, setForm] = useState(initialForm)
   const [submitted, setSubmitted] = useState(false)
 
+  const discount = getDiscount(total, form.promo)
   const errors = validate(form)
   const hasErrors = Object.keys(errors).length > 0
 
@@ -123,6 +129,12 @@ function CheckoutForm({ total, onSubmit, onCancel }) {
         <textarea name="comment" rows={3} value={form.comment} onChange={handleChange} />
       </label>
 
+      <label>
+        Промокод
+        <input name="promo" value={form.promo} onChange={handleChange} />
+      </label>
+      {showError('promo')}
+
       <label className="inline">
         <input
           type="checkbox"
@@ -134,7 +146,8 @@ function CheckoutForm({ total, onSubmit, onCancel }) {
       </label>
       {showError('agree')}
 
-      <p className="cart-total">К оплате: {formatPrice(total)}</p>
+      {discount > 0 && <p>Скидка: {formatPrice(discount)}</p>}
+      <p className="cart-total">К оплате: {formatPrice(total - discount)}</p>
       <div className="cart-actions">
         <button type="submit" disabled={submitted && hasErrors}>
           Подтвердить заказ

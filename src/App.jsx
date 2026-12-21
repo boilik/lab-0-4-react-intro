@@ -1,3 +1,4 @@
+import { getDiscount } from './utils/pricing.js'
 import { useState } from 'react'
 import Footer from './components/Footer.jsx'
 import Header from './components/Header.jsx'
@@ -97,6 +98,7 @@ function App() {
   }
 
   function placeOrder(customer) {
+    const discount = getDiscount(cartTotal, customer.promo)
     const order = {
       number: Date.now() % 100000,
       customer,
@@ -106,7 +108,8 @@ function App() {
         price: line.product.price,
         quantity: line.quantity,
       })),
-      total: cartTotal,
+      discount,
+      total: cartTotal - discount,
     }
     console.log('Новый заказ:', order)
     setLastOrder(order)
