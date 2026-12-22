@@ -1,6 +1,6 @@
 import ProductCard from './ProductCard.jsx'
 
-function ProductList({ products, onSelect }) {
+function ProductList({ products }) {
   if (products.length === 0) {
     return <p className="empty">Ничего не найдено. Измените условия поиска.</p>
   }
@@ -8,7 +8,7 @@ function ProductList({ products, onSelect }) {
   return (
     <section className="product-list">
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} onSelect={onSelect} />
+        <ProductCard key={product.id} product={product} />
       ))}
     </section>
   )

@@ -8,7 +8,9 @@ async function request(path, options) {
     throw new Error('Сервер недоступен. Проверьте, что запущен npm run api')
   }
   if (!response.ok) {
-    throw new Error(`Сервер ответил ошибкой ${response.status}`)
+    const error = new Error(`Сервер ответил ошибкой ${response.status}`)
+    error.status = response.status
+    throw error
   }
   return response.json()
 }
@@ -29,6 +31,6 @@ export function createOrder(order) {
   })
 }
 
-export function fetchCategory(category) {
-  return request('/products?category=' + encodeURIComponent(category))
+export function fetchOrder(id) {
+  return request(`/orders/${id}`)
 }
