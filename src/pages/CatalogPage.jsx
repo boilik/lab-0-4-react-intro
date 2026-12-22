@@ -11,6 +11,8 @@ import {
   sortProducts,
 } from '../utils/catalog.js'
 
+const pageSize = 4
+
 function CatalogPage() {
   useDocumentTitle('Каталог')
   const { products, status } = useCatalog()
@@ -19,6 +21,19 @@ function CatalogPage() {
   const filters = filtersFromSearchParams(searchParams)
   const categories = [...new Set(products.map((product) => product.category))].toSorted()
   const visibleProducts = sortProducts(filterProducts(products, filters), filters.sort)
+
+  const pages = Math.ceil(visibleProducts.length / pageSize)
+  const requested = Number(searchParams.get('page'))
+  const page = Number.isSafeInteger(requested) && requested > 0
+    ? Math.min(requested, Math.max(1, pages))
+    : 1
+  const start = (page - 1) * pageSize
+
+  function selectPage(number) {
+    const params = filtersToSearchParams(filters)
+    if (number > 1) params.page = String(number)
+    setSearchParams(params)
+  }
 
   function updateFilter(name, value) {
     const nextFilters = { ...filters, [name]: value }
@@ -37,7 +52,22 @@ function CatalogPage() {
         onChange={updateFilter}
         onReset={() => setSearchParams({})}
       />
-      <ProductList products={visibleProducts} />
+      <ProductList products={visibleProducts.slice(start, start + pageSize)} />
+      {pages > 1 && (
+        <nav className="pagination" aria-label="Страницы каталога">
+          {Array.from({ length: pages }, (_, i) => (
+            <button
+              type="button"
+              key={i + 1}
+              aria-current={page === i + 1 ? 'page' : undefined}
+              disabled={page === i + 1}
+              onClick={() => selectPage(i + 1)}
+            >
+              {i + 1}
+            </button>
+          ))}
+        </nav>
+      )}
     </>
   )
 }

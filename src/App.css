@@ -426,3 +426,16 @@ main a {
     padding: 16px;
   }
 }
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.pagination [aria-current] {
+  background: #dceaff;
+  color: #153f7a;
+  opacity: 1;
+}
