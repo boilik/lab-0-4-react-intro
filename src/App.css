@@ -406,3 +406,23 @@ textarea {
   padding: 8px 4px;
   border-bottom: 1px solid #eaeef2;
 }
+
+.breadcrumbs {
+  margin-bottom: 16px;
+  color: #536477;
+}
+
+main a {
+  color: #155abc;
+}
+
+@media (max-width: 640px) {
+  .header, .nav {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .header, main {
+    padding: 16px;
+  }
+}

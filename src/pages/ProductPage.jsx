@@ -1,3 +1,4 @@
+import { defaultFilters, filtersToSearchParams } from '../utils/catalog.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -49,13 +50,17 @@ function ProductPage() {
   }
 
   const product = result.product
+  const params = filtersToSearchParams({ ...defaultFilters, category: product.category })
+  const categoryUrl = '/?' + new URLSearchParams(params).toString()
   const inCart = getQuantity(product.id)
   const available = product.stock - inCart
 
   return (
     <section className="details">
-      <Link to="/">← Каталог</Link>
-      <p className="card-category">{product.category}</p>
+      <nav className="breadcrumbs" aria-label="Хлебные крошки">
+        <Link to="/">Каталог</Link> / <Link to={categoryUrl}>{product.category}</Link> /{' '}
+        <span aria-current="page">{product.title}</span>
+      </nav>
       <h2>{product.title}</h2>
       <p>{product.description}</p>
       <p className="card-price">{formatPrice(product.price)}</p>
