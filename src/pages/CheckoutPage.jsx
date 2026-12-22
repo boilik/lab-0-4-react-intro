@@ -1,10 +1,9 @@
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
-import { getDiscount } from '../utils/pricing.js'
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import CatalogStatus from '../components/CatalogStatus.jsx'
 import CheckoutForm from '../components/CheckoutForm.jsx'
-import { createOrder, fetchProducts } from '../api.js'
+import { createOrder } from '../api.js'
 import { useCart } from '../context/CartContext.js'
 import { useCatalog } from '../context/CatalogContext.js'
 
@@ -21,30 +20,15 @@ function CheckoutPage() {
     setIsSubmitting(true)
     setSubmitError(null)
     try {
-      const catalog = await fetchProducts()
-      const shortages = []
-      for (const line of lines) {
-        const current = catalog.find((product) => product.id === line.productId)
-        const stock = current?.stock ?? 0
-        if (stock < line.quantity) {
-          shortages.push(line.product.title + ': осталось ' + stock + ' шт.')
-        }
-      }
-      if (shortages.length) {
-        setSubmitError(shortages.join('; '))
-        setIsSubmitting(false)
-        return
-      }
       const order = await createOrder({
-        customer,
+        full_name: customer.name,
+        phone: customer.phone,
+        address: customer.delivery === 'courier' ? customer.address : 'Самовывоз',
+        comment: customer.comment,
         items: lines.map((line) => ({
-          productId: line.productId,
-          title: line.product.title,
-          price: line.product.price,
+          product_id: line.productId,
           quantity: line.quantity,
         })),
-        total: total - getDiscount(total, customer.promo),
-        createdAt: new Date().toISOString(),
       })
       setPlacedOrderId(order.id)
       clearCart()
@@ -55,7 +39,7 @@ function CheckoutPage() {
   }
 
   if (placedOrderId !== null) {
-    return <Navigate to={`/orders/${placedOrderId}`} replace />
+    return <Navigate to={`/orders/${placedOrderId}`} replace state={{ justPlaced: true }} />
   }
 
   if (status !== 'success') {
