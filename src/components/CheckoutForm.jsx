@@ -49,7 +49,8 @@ function CheckoutForm({ total, isSubmitting, submitError, onSubmit, onCancel }) 
   }
 
   function showError(field) {
-    return submitted && errors[field] && <p className="error">{errors[field]}</p>
+    const message = (submitted && errors[field]) || submitError?.[field]
+    return message && <p className="error">{message}</p>
   }
 
   return (
@@ -113,7 +114,7 @@ function CheckoutForm({ total, isSubmitting, submitError, onSubmit, onCancel }) 
         Комментарий к заказу
         <textarea name="comment" rows={3} value={form.comment} onChange={handleChange} />
       </label>
-
+      {showError('comment')}
 
       <label className="inline">
         <input
@@ -127,8 +128,8 @@ function CheckoutForm({ total, isSubmitting, submitError, onSubmit, onCancel }) 
       {showError('agree')}
 
       <p className="cart-total">К оплате: {formatPrice(total)}</p>
-      {submitError && (
-        <p className="error">Не удалось оформить заказ: {submitError}</p>
+      {submitError?.general && (
+        <p className="error">Не удалось оформить заказ: {submitError.general}</p>
       )}
       <div className="cart-actions">
         <button type="submit" disabled={isSubmitting || (submitted && hasErrors)}>

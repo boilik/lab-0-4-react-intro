@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import CatalogStatus from '../components/CatalogStatus.jsx'
 import CheckoutForm from '../components/CheckoutForm.jsx'
-import { createOrder } from '../api.js'
+import { createOrder, splitErrors } from '../api.js'
 import { useCart } from '../context/CartContext.js'
 import { useCatalog } from '../context/CatalogContext.js'
 
@@ -33,7 +33,9 @@ function CheckoutPage() {
       setPlacedOrderId(order.id)
       clearCart()
     } catch (error) {
-      setSubmitError(error.message)
+      setSubmitError(splitErrors(error, {
+        full_name: 'name', phone: 'phone', address: 'address', comment: 'comment',
+      }))
       setIsSubmitting(false)
     }
   }

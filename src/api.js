@@ -75,13 +75,16 @@ async function request(path, options) {
 
   if (!response.ok) {
     let message = `Сервер ответил ошибкой ${response.status}`
+    let data = null
     try {
-      message = errorMessage(await response.json()) || message
+      data = await response.json()
+      message = errorMessage(data) || message
     } catch {
       // тело ответа не JSON — оставляем общее сообщение
     }
     const error = new Error(message)
     error.status = response.status
+    error.data = data
     throw error
   }
   return response.json()
@@ -125,4 +128,18 @@ export function fetchOrder(id) {
 
 export function cancelOrder(id) {
   return request('/api/orders/'+ id + '/cancel/', { method: 'POST' })
+}
+
+export function splitErrors(error, fields) {
+  const values = {}
+  const general = []
+  if (!error.data || typeof error.data !== 'object') {
+    return { general: error.message }
+  }
+  for (const [key, errors] of Object.entries(error.data)) {
+    const text = [].concat(errors).join(' ')
+    if (Object.hasOwn(fields, key)) values[fields[key]] = text
+    else general.push(text)
+  }
+  return { ...values, general: general.join(' ') }
 }

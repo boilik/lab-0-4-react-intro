@@ -1,3 +1,4 @@
+import { splitErrors } from '../api.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
@@ -11,7 +12,7 @@ function RegisterPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const [form, setForm] = useState(initialForm)
-  const [error, setError] = useState(null)
+  const [errors, setErrors] = useState({})
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   if (user !== null && !isSubmitting) {
@@ -19,22 +20,25 @@ function RegisterPage() {
   }
 
   function handleChange(e) {
+    setErrors((prev) => ({ ...prev, [e.target.name]: '', general: '' }))
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
   }
 
   async function handleSubmit(e) {
     e.preventDefault()
     if (form.password !== form.password2) {
-      setError('Пароли не совпадают')
+      setErrors({ password2: 'Пароли не совпадают' })
       return
     }
     setIsSubmitting(true)
-    setError(null)
+    setErrors({})
     try {
       await register({ username: form.username, email: form.email, password: form.password })
       navigate(location.state?.from ?? '/', { replace: true })
     } catch (error) {
-      setError(error.message)
+      setErrors(splitErrors(error, {
+        username: 'username', email: 'email', password: 'password',
+      }))
       setIsSubmitting(false)
     }
   }
@@ -52,10 +56,12 @@ function RegisterPage() {
           required
         />
       </label>
+      {errors.username && <p className="error">{errors.username}</p>}
       <label>
         Электронная почта
         <input name="email" type="email" value={form.email} onChange={handleChange} />
       </label>
+      {errors.email && <p className="error">{errors.email}</p>}
       <label>
         Пароль
         <input
@@ -67,6 +73,7 @@ function RegisterPage() {
           required
         />
       </label>
+      {errors.password && <p className="error">{errors.password}</p>}
       <label>
         Пароль ещё раз
         <input
@@ -78,7 +85,8 @@ function RegisterPage() {
           required
         />
       </label>
-      {error && <p className="error">{error}</p>}
+      {errors.password2 && <p className="error">{errors.password2}</p>}
+      {errors.general && <p className="error">{errors.general}</p>}
       <div className="cart-actions">
         <button type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Регистрируем…' : 'Зарегистрироваться'}
