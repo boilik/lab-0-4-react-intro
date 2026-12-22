@@ -4,7 +4,7 @@ export function loadRecent() {
   try {
     const ids = JSON.parse(localStorage.getItem(key))
     if (!Array.isArray(ids)) return []
-    return [...new Set(ids.filter((id) => typeof id === 'string'))].slice(0, 4)
+    return [...new Set(ids.filter((id) => Number.isInteger(id)))].slice(0, 4)
   } catch {
     return []
   }
