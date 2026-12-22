@@ -1,3 +1,4 @@
+import { useAuth } from '../context/AuthContext.js'
 import { useState } from 'react'
 import { formatPrice } from '../utils/format.js'
 
@@ -28,7 +29,10 @@ function validate(form) {
 }
 
 function CheckoutForm({ total, isSubmitting, submitError, onSubmit, onCancel }) {
-  const [form, setForm] = useState(initialForm)
+  const { user } = useAuth()
+  const [form, setForm] = useState(() => ({
+    ...initialForm, name: [user.first_name, user.last_name].filter(Boolean).join(' '),
+  }))
   const [submitted, setSubmitted] = useState(false)
 
   const errors = validate(form)

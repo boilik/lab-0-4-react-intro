@@ -143,3 +143,7 @@ export function splitErrors(error, fields) {
   }
   return { ...values, general: general.join(' ') }
 }
+
+export function updateProfile(data) {
+  return request('/api/auth/me/', { method: 'PATCH', body: data })
+}

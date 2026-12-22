@@ -53,7 +53,11 @@ function AuthProvider({ children }) {
     setUser(null)
   }
 
-  const value = { user, status, login, register, logout }
+  async function updateProfile(data) {
+    setUser(await api.updateProfile(data))
+  }
+
+  const value = { user, status, login, register, logout, updateProfile }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
