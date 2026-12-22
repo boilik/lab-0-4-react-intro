@@ -90,8 +90,12 @@ async function request(path, options) {
   return response.json()
 }
 
-export function fetchProducts() {
-  return request('/api/catalog/products/')
+export function fetchProducts(params) {
+  return request('/api/catalog/products/?' + params.toString())
+}
+
+export function fetchCategories() {
+  return request('/api/catalog/categories/')
 }
 
 export function fetchProduct(id) {

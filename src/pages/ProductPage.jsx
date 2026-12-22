@@ -1,3 +1,4 @@
+import { useCatalog } from '../context/CatalogContext.js'
 import { rememberProduct } from '../utils/recent.js'
 import { defaultFilters, filtersToSearchParams } from '../utils/catalog.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
@@ -8,6 +9,7 @@ import { useCart } from '../context/CartContext.js'
 import { formatPrice } from '../utils/format.js'
 
 function ProductPage() {
+  const { remember } = useCatalog()
   const { productId } = useParams()
   const { getQuantity, addToCart } = useCart()
   const [result, setResult] = useState({ productId: null, product: null, error: null })
@@ -22,6 +24,7 @@ function ProductPage() {
     fetchProduct(productId)
       .then((product) => {
         if (!ignore) {
+          remember([product])
           rememberProduct(product.id)
           setResult({ productId, product, error: null })
         }
@@ -35,7 +38,7 @@ function ProductPage() {
     return () => {
       ignore = true
     }
-  }, [productId])
+  }, [productId, remember])
 
   if (result.productId !== productId) {
     return <p className="empty">Загрузка…</p>

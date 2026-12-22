@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import { fetchProducts } from '../api.js'
 import RecentProducts from '../components/RecentProducts.jsx'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useSearchParams } from 'react-router'
@@ -6,29 +8,64 @@ import Filters from '../components/Filters.jsx'
 import ProductList from '../components/ProductList.jsx'
 import { useCatalog } from '../context/CatalogContext.js'
 import {
-  filterProducts,
   filtersFromSearchParams,
   filtersToSearchParams,
-  sortProducts,
 } from '../utils/catalog.js'
 
-const pageSize = 4
+const pageSize = 8
 
 function CatalogPage() {
   useDocumentTitle('Каталог')
-  const { products, status } = useCatalog()
+  const { products, categories, status, remember } = useCatalog()
   const [searchParams, setSearchParams] = useSearchParams()
 
   const filters = filtersFromSearchParams(searchParams)
-  const categories = [...new Set(products.map((product) => product.category))].toSorted()
-  const visibleProducts = sortProducts(filterProducts(products, filters), filters.sort)
-
-  const pages = Math.ceil(visibleProducts.length / pageSize)
   const requested = Number(searchParams.get('page'))
-  const page = Number.isSafeInteger(requested) && requested > 0
-    ? Math.min(requested, Math.max(1, pages))
-    : 1
-  const start = (page - 1) * pageSize
+  const page = Number.isSafeInteger(requested) && requested > 0 ? requested : 1
+  const params = new URLSearchParams(filtersToSearchParams(filters))
+  params.delete('q')
+  if (filters.query.trim()) params.set('search', filters.query.trim())
+  params.set('page', String(page))
+  const query = params.toString()
+  const [result, setResult] = useState(null)
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    let ignore = false
+    async function load() {
+      try {
+        const data = await fetchProducts(new URLSearchParams(query))
+        if (ignore) return
+        remember(data.results)
+        setResult({ query, data })
+      } catch (error) {
+        if (ignore) return
+        if (error.status === 404 && page > 1) {
+          const first = new URLSearchParams(query)
+          first.delete('page')
+          const data = await fetchProducts(first)
+          if (ignore) return
+          const last = Math.max(1, Math.ceil(data.count / pageSize))
+          setSearchParams((prev) => {
+            const next = new URLSearchParams(prev)
+            if (last > 1) next.set('page', String(last))
+            else next.delete('page')
+            return next
+          }, { replace: true })
+          return
+        }
+        setResult({ query, error: error.message })
+      }
+    }
+
+    load().catch((error) => {
+      if (!ignore) setResult({ query, error: error.message })
+    })
+    return () => { ignore = true }
+  }, [query, page, attempt, remember, setSearchParams])
+
+  const current = result?.query === query ? result : null
+  const pages = Math.ceil((current?.data?.count ?? 0) / pageSize)
 
   function selectPage(number) {
     const params = filtersToSearchParams(filters)
@@ -54,7 +91,17 @@ function CatalogPage() {
         onReset={() => setSearchParams({})}
       />
       <RecentProducts products={products} />
-      <ProductList products={visibleProducts.slice(start, start + pageSize)} />
+      {!current && <p className="empty">Загрузка товаров…</p>}
+      {current?.error && (
+        <div className="load-error">
+          <p>{current.error}</p>
+          <button type="button" onClick={() => {
+            setResult(null)
+            setAttempt((value) => value + 1)
+          }}>Повторить</button>
+        </div>
+      )}
+      {current?.data && <ProductList products={current.data.results} />}
       {pages > 1 && (
         <nav className="pagination" aria-label="Страницы каталога">
           {Array.from({ length: pages }, (_, i) => (
