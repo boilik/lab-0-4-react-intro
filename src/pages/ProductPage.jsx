@@ -1,3 +1,4 @@
+import { rememberProduct } from '../utils/recent.js'
 import { defaultFilters, filtersToSearchParams } from '../utils/catalog.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useEffect, useState } from 'react'
@@ -21,6 +22,7 @@ function ProductPage() {
     fetchProduct(productId)
       .then((product) => {
         if (!ignore) {
+          rememberProduct(product.id)
           setResult({ productId, product, error: null })
         }
       })

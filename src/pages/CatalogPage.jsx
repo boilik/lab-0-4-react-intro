@@ -1,3 +1,4 @@
+import RecentProducts from '../components/RecentProducts.jsx'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useSearchParams } from 'react-router'
 import CatalogStatus from '../components/CatalogStatus.jsx'
@@ -52,6 +53,7 @@ function CatalogPage() {
         onChange={updateFilter}
         onReset={() => setSearchParams({})}
       />
+      <RecentProducts products={products} />
       <ProductList products={visibleProducts.slice(start, start + pageSize)} />
       {pages > 1 && (
         <nav className="pagination" aria-label="Страницы каталога">

@@ -439,3 +439,24 @@ main a {
   color: #153f7a;
   opacity: 1;
 }
+
+.recent {
+  margin: 16px 0;
+  padding: 16px;
+  background: white;
+  border-radius: 8px;
+}
+
+.recent h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+
+.recent ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
