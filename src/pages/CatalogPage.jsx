@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useSearchParams } from 'react-router'
 import CatalogStatus from '../components/CatalogStatus.jsx'
 import Filters from '../components/Filters.jsx'
@@ -11,6 +12,7 @@ import {
 } from '../utils/catalog.js'
 
 function CatalogPage() {
+  useDocumentTitle('Каталог')
   const { products, status } = useCatalog()
   const [searchParams, setSearchParams] = useSearchParams()
 

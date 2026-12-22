@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { fetchOrder } from '../api.js'
@@ -6,6 +7,10 @@ import { formatPrice } from '../utils/format.js'
 function OrderPage() {
   const { orderId } = useParams()
   const [result, setResult] = useState({ orderId: null, order: null, error: null })
+
+  const current = result.orderId === orderId
+  const errorTitle = result.error?.status === 404 ? 'Заказ не найден' : 'Ошибка загрузки'
+  useDocumentTitle(!current ? 'Загрузка…' : result.error ? errorTitle : 'Заказ №' + orderId)
 
   useEffect(() => {
     let ignore = false

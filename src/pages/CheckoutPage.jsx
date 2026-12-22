@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { getDiscount } from '../utils/pricing.js'
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
@@ -8,6 +9,7 @@ import { useCart } from '../context/CartContext.js'
 import { useCatalog } from '../context/CatalogContext.js'
 
 function CheckoutPage() {
+  useDocumentTitle('Оформление заказа')
   const { lines, total, clearCart } = useCart()
   const { status } = useCatalog()
   const navigate = useNavigate()

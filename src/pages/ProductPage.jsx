@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { fetchProduct } from '../api.js'
@@ -8,6 +9,10 @@ function ProductPage() {
   const { productId } = useParams()
   const { getQuantity, addToCart } = useCart()
   const [result, setResult] = useState({ productId: null, product: null, error: null })
+
+  const current = result.productId === productId
+  const errorTitle = result.error?.status === 404 ? 'Товар не найден' : 'Ошибка загрузки'
+  useDocumentTitle(!current ? 'Загрузка…' : result.error ? errorTitle : result.product.title)
 
   useEffect(() => {
     let ignore = false
