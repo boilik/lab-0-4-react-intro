@@ -1,7 +1,7 @@
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
-import { fetchOrder } from '../api.js'
+import { cancelOrder, fetchOrder } from '../api.js'
 import { formatPrice } from '../utils/format.js'
 
 const dateFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeStyle: 'short' })
@@ -11,6 +11,22 @@ function OrderPage() {
   const { orderId } = useParams()
   const location = useLocation()
   const [result, setResult] = useState({ orderId: null, order: null, error: null })
+
+  const [pending, setPending] = useState(false)
+  const [notice, setNotice] = useState(null)
+
+  async function handleCancel() {
+    setPending(true)
+    setNotice(null)
+    try {
+      const order = await cancelOrder(orderId)
+      setResult({ orderId, order, error: null })
+    } catch (error) {
+      setNotice(error.message)
+    } finally {
+      setPending(false)
+    }
+  }
 
   useEffect(() => {
     let ignore = false
@@ -49,7 +65,7 @@ function OrderPage() {
 
   return (
     <section className="details narrow">
-      {location.state?.justPlaced && (
+      {location.state?.justPlaced && order.status === 'new' && (
         <p className="success">Спасибо, {order.full_name}! Заказ оформлен.</p>
       )}
       <h2>Заказ №{order.id}</h2>
@@ -71,6 +87,14 @@ function OrderPage() {
         </tbody>
       </table>
       <p className="cart-total">Итого: {formatPrice(order.total_price)}</p>
+      {order.status === 'new' && (
+        <p>
+          <button type="button" disabled={pending} onClick={handleCancel}>
+            {pending ? 'Отмена…' : 'Отменить заказ'}
+          </button>
+        </p>
+      )}
+      {notice && <p className="error">{notice}</p>}
       <Link to="/orders">← Мои заказы</Link>
     </section>
   )
